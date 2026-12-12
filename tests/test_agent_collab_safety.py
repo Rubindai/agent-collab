@@ -157,7 +157,7 @@ class SafetyTests(unittest.TestCase):
         overrides = safety.codex_fanout_overrides(
             local_subagents_allowed=True,
             max_local_subagents=8,
-            model="gpt-6-astra",
+            model="gpt-6.3-astra",
             effort="xhigh",
         )
         self.assertEqual(
@@ -168,7 +168,7 @@ class SafetyTests(unittest.TestCase):
                 "agents.max_depth=1",
                 "features.multi_agent_v2.max_concurrent_threads_per_session=9",
                 "features.multi_agent_v2.expose_spawn_agent_model_overrides=false",
-                'agents.default_subagent_model="gpt-6-astra"',
+                'agents.default_subagent_model="gpt-6.3-astra"',
                 'agents.default_subagent_reasoning_effort="xhigh"',
             ],
         )
@@ -176,7 +176,7 @@ class SafetyTests(unittest.TestCase):
             safety.codex_fanout_overrides(
                 local_subagents_allowed=False,
                 max_local_subagents=8,
-                model="gpt-6-astra",
+                model="gpt-6.3-astra",
                 effort="xhigh",
             ),
             ["agents.enabled=false", "features.multi_agent_v2=false"],

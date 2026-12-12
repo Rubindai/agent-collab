@@ -140,9 +140,12 @@ class PeerTests(TestCase):
         self.assertEqual(safe[safe.index("--disallowedTools") + 1], "Workflow,WebSearch,WebFetch,Agent(fork)")
 
     def test_codex_command_has_current_global_flag_shape(self):
-        peer = load_peer()
-        req = request(peer="codex", host="claude", origin="claude")
-        args = peer.build_peer_command(req, "p", REPO_ROOT, PEER_SCHEMA, Path("/tmp/out"), {}, "git").args
+        host = load_host()
+        options = host.build_parser().parse_args([
+            "start", "--host", "claude", "--target", "current diff", "--brief", "Review the diff",
+        ])
+        req = host.build_start_request(options, host.CONFIG.SETTING_DEFAULTS)
+        args = load_peer().build_peer_command(req, "p", REPO_ROOT, PEER_SCHEMA, Path("/tmp/out"), {}, "git").args
         self.assertEqual(args[:4], ["codex", "exec", "--strict-config", "--ephemeral"])
         self.assertNotIn("--ask-for-approval", args)
         self.assertNotIn("features.memory_tool=false", args)
@@ -151,7 +154,9 @@ class PeerTests(TestCase):
                        "memories.generate_memories=false", "features.agent_message_board=false"):
             self.assertEqual(args.count(pinned), 1)
             self.assertEqual(args[args.index(pinned) - 1], "-c")
-        self.assertEqual(args[args.index("--model") + 1], "gpt-6-astra")
+        self.assertEqual(args[args.index("--model") + 1], "gpt-6.3-astra")
+        self.assertIn('agents.default_subagent_model="gpt-6.3-astra"', args)
+        self.assertIn('agents.default_subagent_reasoning_effort="xhigh"', args)
         self.assertEqual(args[args.index("--sandbox") + 1], "danger-full-access")
         self.assertIn('model_reasoning_effort="xhigh"', args)
         self.assertIn('web_search="live"', args)
@@ -175,7 +180,7 @@ class PeerTests(TestCase):
 
     def test_codex_helper_defaults_follow_exact_per_run_selection(self):
         peer = load_peer()
-        for model, effort in (("gpt-6-astra", "xhigh"), ("gpt-5.6-sol", "max")):
+        for model, effort in (("gpt-6.3-astra", "xhigh"), ("gpt-6.2-sol", "max")):
             with self.subTest(model=model, effort=effort):
                 req = request(peer="codex", host="claude", origin="claude",
                               peer_model=model, peer_effort=effort, codex_config=["foo=true"])
@@ -693,20 +698,20 @@ class PeerTests(TestCase):
             {"type": "item.completed", "item": {"id": "item_1", "type": "error", "message": "local warning"}},
             {"type": "turn.completed", "usage": {}},
         ))
-        self.assertIsNone(peer.codex_selection_mismatch_details(real_events, "gpt-6-astra", "xhigh"))
+        self.assertIsNone(peer.codex_selection_mismatch_details(real_events, "gpt-6.3-astra", "xhigh"))
         mismatch = peer.codex_selection_mismatch_details(
-            real_events + "\n" + reroute("gpt-6-astra", "gpt-6-mini"), "gpt-6-astra", "xhigh"
+            real_events + "\n" + reroute("gpt-6.3-astra", "gpt-6-mini"), "gpt-6.3-astra", "xhigh"
         )
         self.assertEqual(mismatch["observed_models"], ["gpt-6-mini"])
         self.assertIn("model reroute", mismatch["reason"])
         self.assertIsNone(peer.codex_selection_mismatch_details(
-            reroute("codex-auto-review", "gpt-6-astra"), "gpt-6-astra", "xhigh"
+            reroute("codex-auto-review", "gpt-6.3-astra"), "gpt-6.3-astra", "xhigh"
         ))
         malformed = json.dumps({"type": "item.completed", "item": {
             "id": "item_4", "type": "error", "message": "model rerouted: unparseable",
         }})
         self.assertEqual(
-            peer.codex_selection_mismatch_details(malformed, "gpt-6-astra", "xhigh")["observed_models"], []
+            peer.codex_selection_mismatch_details(malformed, "gpt-6.3-astra", "xhigh")["observed_models"], []
         )
 
     def test_model_entitlement_errors_are_classified_without_fallback(self):
@@ -745,7 +750,7 @@ class PeerTests(TestCase):
                     self.assertEqual(result["error"]["kind"], "model_unavailable")
                     self.assertIn("effort" if message == "invalid effort" else "model", result["summary"])
         for output in ("model is unavailable", '{"type":"error","message":42}', '["model is unavailable"]'):
-            self.assertIsNone(peer.model_unavailable_message(output, "", "gpt-6-astra", "xhigh"))
+            self.assertIsNone(peer.model_unavailable_message(output, "", "gpt-6.3-astra", "xhigh"))
 
     def test_report_v3_semantics_and_current_provider_schema(self):
         peer = load_peer()

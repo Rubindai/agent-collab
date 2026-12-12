@@ -2,7 +2,7 @@
 
 Agent Collab is a peer-first, challenge-first collaboration plugin for Codex and Claude Code. It launches the opposite product with a neutral brief, keeps the host analysis independent, then validates and combines the evidence.
 
-Version 7.0.0 simplifies lifecycle operations and uses schema 3.0 for new run history. Saved schema 2.0 settings remain compatible. Close old active runs with their original runtime before upgrading; existing history is not migrated. See [CHANGELOG.md](CHANGELOG.md) for release history.
+Version 7.1.0 updates the default Codex peer to GPT-6.3 Astra. It uses the same schema 3.0 run history and schema 2.0 settings as 7.0.0. Close active runs with their original runtime before upgrading from earlier schemas. See [CHANGELOG.md](CHANGELOG.md) for release history.
 
 **Latest provider-documentation audit: 2026-10-31.** The focused refactor audit checked the provider contracts used by this project against current OpenAI and Anthropic documentation, Codex 0.166.0 source, and independent Agent Collab Claude reviews. Local package checks use Codex 0.166.0 and Claude Code 2.1.316. See the [source and coverage record](tools/agent-collab/references/provider-audit.md) and [evaluation evidence](#evaluation-evidence) for scope and limitations. Version 3.0.0 appeared on GitHub `main` without a release tag; formal tags begin with `v4.0.0`.
 
@@ -10,14 +10,18 @@ Version 7.0.0 simplifies lifecycle operations and uses schema 3.0 for new run hi
 
 | Peer | Default model | Effort |
 | --- | --- | --- |
-| Codex | `gpt-6-astra` | `xhigh` |
+| Codex | `gpt-6.3-astra` | `xhigh` |
 | Claude Code | `claude-opus-5-5` | `xhigh` |
 
-These are the project defaults requested for Agent Collab. Existing persisted settings and per-run overrides retain precedence; installing this version does not rewrite them. Every requested pair still requires fresh availability evidence, with no fallback.
+Saved settings, environment variables and per-run flags override these defaults. If you previously saved a different Codex model, run [setup](#setup-and-overrides) to change it or pass `--peer-model gpt-6.3-astra` for one run. To check the new default against your local Codex catalog without launching a peer, run the following from the repository root.
+
+```bash
+python3 tools/agent-collab/scripts/host.py check-availability --peer codex --model gpt-6.3-astra --effort xhigh
+```
 
 The user can select a model and reasoning or effort level in natural language. The host translates an explicit selection into the per-run flags `--peer-model` and `--peer-effort`, then requires a fresh availability attestation for that exact pair before launch.
 
-Use `--peer-model` and `--peer-effort` for an explicit per-run choice. Examples include `claude-opus-5-5`/`xhigh`, `gpt-6-astra`/`high`, and explicit-only `claude-fable-5`/`max` (“Fable 5 Max”). For an explicit Fable 5.1 request, use `--peer-model claude-fable-5-1` and the requested `--peer-effort`; “Fable 5 Max” retains its original `claude-fable-5`/`max` meaning. Fable cannot be a built-in, environment, local, or global default. Every choice needs fresh exact-pair attestation. Never substitute a fallback. [Fable 5.1 model ID](https://platform.claude.com/docs/en/models/fable-5-1/overview)
+Use `--peer-model` and `--peer-effort` for an explicit per-run choice. Examples include `claude-opus-5-5`/`xhigh`, `gpt-6.3-astra`/`high`, and explicit-only `claude-fable-5`/`max` (“Fable 5 Max”). For an explicit Fable 5.1 request, use `--peer-model claude-fable-5-1` and the requested `--peer-effort`; “Fable 5 Max” retains its original `claude-fable-5`/`max` meaning. Fable cannot be a built-in, environment, local, or global default. Every choice needs fresh exact-pair attestation. Never substitute a fallback. [Fable 5.1 model ID](https://platform.claude.com/docs/en/models/fable-5-1/overview)
 
 Codex effort support comes from the exact model in the catalog resolved by `codex debug models`; it is not hardcoded here. Claude accepts `low|medium|high|xhigh|max|ultracode`, but bounded Agent Collab execution rejects `ultracode` before creating artifacts because Workflow orchestration bypasses the Agent-call counter. Fresh exact-pair availability is required before any peer, helper, host pass, or adjudicator begins. See [run selection](tools/agent-collab/references/launch.md#resolve-the-run) for probes, aliases, precedence, and failure handling.
 
@@ -118,10 +122,10 @@ Official references:
 - [OpenAI: Package plugins](https://developers.openai.com/plugins/build/plugins)
 - [OpenAI: Codex non-interactive mode](https://learn.chatgpt.com/docs/non-interactive-mode)
 - [OpenAI: Current model catalog](https://developers.openai.com/api/docs/models)
-- [OpenAI: GPT-6 Astra](https://developers.openai.com/api/docs/guides/latest-model/gpt-6-astra.md)
+- [OpenAI GPT-6.3 Astra model](https://developers.openai.com/api/docs/models/gpt-6.3-astra)
 - [OpenAI: Codex models](https://learn.chatgpt.com/docs/models)
 - [OpenAI: `codex debug models`](https://learn.chatgpt.com/docs/developer-commands?surface=cli#cli-codex-debug-models)
-- [OpenAI: GPT-6 Astra prompting guidance](https://developers.openai.com/api/docs/guides/latest-model/gpt-6-astra.md#prompting-best-practices)
+- [OpenAI GPT-6.3 Astra prompting guidance](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.3-astra#prompting-best-practices)
 - [OpenAI: Rethinking skills and prompts for GPT-6 Astra](https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra)
 - [OpenAI: Codex prompting](https://learn.chatgpt.com/docs/prompting)
 - [OpenAI: Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents)
@@ -243,7 +247,7 @@ The original settings audit was completed on 2026-07-26; all settings and launch
 | `agent_timeout_seconds` | `2700` | Internal absolute wall-clock deadline, persisted as a JSON number and constrained to 60–86400 seconds. Forty-five minutes is the project-selected budget, not a guarantee that every review will finish. This is the mandatory run bound; it is not a model turn count. |
 | `safe_mode` | `false` | Deliberate full-capability product default for deep repository investigation. Codex maps to `danger-full-access`; Claude maps to `bypassPermissions`. This is not the generally safest provider posture: OpenAI says to use caution with full access, and Anthropic says bypass mode belongs only in isolated containers, VMs, or dev containers without internet access. Operators should enable safe mode when that risk is unacceptable. [OpenAI approvals and sandboxing](https://learn.chatgpt.com/docs/agent-approvals-security), [Anthropic bypassPermissions warning](https://code.claude.com/docs/en/permission-modes#skip-all-checks-with-bypasspermissions-mode) |
 | `workspace_mode` | Linux: `isolated`; macOS and Windows: `direct` | Linux uses copy-on-write HOME and repository overlays with full provider tools inside, after a successful `fuse-overlayfs` and `bwrap` write/discard preflight. macOS and Windows use direct host filesystem access and bounded persisted mutation snapshots by default; snapshots do not prevent edits and still read included file contents. Explicit settings and per-run choices are preserved. `setup` writes every resolved value, including this platform default, so a settings file copied from Linux selects `isolated` explicitly on macOS or Windows and fails there; keep settings files per platform, or run `setup --workspace-mode direct` on that platform. Safe mode resolves to `direct` unless a conflicting isolated selection is explicitly requested. |
-| `codex_model` | `gpt-6-astra` | Explicit GPT-6 Astra default for independent peer work. Availability still requires the exact ID in the refreshed Codex catalog. [OpenAI GPT-6 guide](https://developers.openai.com/api/docs/guides/latest-model/gpt-6-astra.md) |
+| `codex_model` | `gpt-6.3-astra` | The [Codex catalog](https://learn.chatgpt.com/docs/models) must advertise the exact model and effort for the peer to launch. |
 | `codex_effort` | `xhigh` | Project-selected default. Preserve per-run overrides and validate each pair against the live model entry; this is not a universal provider recommendation. |
 | `online_research` | `true` | Maps only the provider research tools Agent Collab configures: Codex `web_search=live`, and Claude Code built-in `WebSearch`/`WebFetch` availability. Current-source verification is central to the research use case. This setting does not restrict network access through shells, MCP, plugins (including Codex's bundled browser plugins), or other provider facilities. [OpenAI web-search configuration](https://learn.chatgpt.com/docs/config-file/config-reference), [Anthropic CLI reference](https://code.claude.com/docs/en/cli-reference) |
 | `codex_config` | `[]` | Optional additive Codex `-c key=value` entries, a documented CLI surface. Empty by default to minimize hidden policy. Agent Collab rejects every entry in, or a parent table of, the namespaces it owns: model and effort selection (`model`, `model_reasoning_effort`, `plan_mode_reasoning_effort`, `review_model`, `service_tier`, `daybreak`), provider routing and auth (`model_provider`, `model_providers`, `openai_base_url`, `chatgpt_base_url`, `oss_provider`, `cli_auth_credentials_store`, `forced_login_method`, `forced_chatgpt_workspace_id`, `responses_api_metadata`, `apps_mcp_product_sku`, `experimental_realtime_webrtc_call_base_url`, `experimental_realtime_ws_base_url`, `experimental_realtime_ws_model`), the catalog (`model_catalog_json`), approval (`approval_policy`, `approvals_reviewer`, `auto_review`), sandboxing (`sandbox_mode`, `sandbox_workspace_write`, `default_permissions`, `permissions`), research and tools (`web_search`, `tools`), memory (`memories`), helpers (`agents`, `features`), and profiles. The immutable request therefore cannot disagree with the actual launch or its attestation. [OpenAI Codex CLI reference](https://learn.chatgpt.com/docs/developer-commands?surface=cli#cli-codex-exec) |

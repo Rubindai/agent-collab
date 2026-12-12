@@ -12,7 +12,7 @@ In Claude Code, install from the GitHub marketplace with:
 /plugin install agent-collab --marketplace Rubindai/agent-collab
 ```
 
-The default peer is Claude Opus 5.5 at xhigh from a Codex host, or GPT-6 Astra at xhigh from a Claude host. Every launch checks the requested model and effort; an unavailable pair stops the run without a fallback. Model access and provider usage charges depend on your accounts.
+The default peer is Claude Opus 5.5 at xhigh from a Codex host, or GPT-6.3 Astra at xhigh from a Claude host. Every launch checks the requested model and effort; an unavailable pair stops the run without a fallback. Model access and provider usage charges depend on your accounts.
 
 ## Permissions and data
 

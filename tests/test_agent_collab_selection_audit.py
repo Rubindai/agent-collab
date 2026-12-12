@@ -42,7 +42,7 @@ class SelectionAuditTests(TestCase):
     def test_codex_effort_config_is_toml_escaped(self):
         peer = fixtures.load_peer()
         effort = 'xhigh"\nmodel="other'
-        req = fixtures.request(host='claude', peer='codex', peer_model='gpt-6-astra', peer_effort=effort)
+        req = fixtures.request(host='claude', peer='codex', peer_model='gpt-6.3-astra', peer_effort=effort)
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             command = peer.build_peer_command(req, 'review', root, peer.default_schema_path(), root / 'output.json', {}, 'filesystem')
@@ -82,15 +82,15 @@ class SelectionAuditTests(TestCase):
         message = {"type": "item.completed", "item": {"id": "item_1", "type": "agent_message", "text": "done"}}
         reroute = {"type": "item.completed", "item": {
             "id": "item_2", "type": "error",
-            "message": "model rerouted: gpt-6-astra -> gpt-6-mini (HighRiskCyberActivity)",
+            "message": "model rerouted: gpt-6.3-astra -> gpt-6-mini (HighRiskCyberActivity)",
         }}
         for events in ((message, reroute), (reroute, message)):
             with self.subTest(events=events):
                 self.assertIsNotNone(peer.codex_selection_mismatch_details(
-                    "\n".join(map(json.dumps, events)), "gpt-6-astra", "xhigh"
+                    "\n".join(map(json.dumps, events)), "gpt-6.3-astra", "xhigh"
                 ))
         self.assertIsNone(peer.codex_selection_mismatch_details(
-            "\n".join(map(json.dumps, (message, message))), "gpt-6-astra", "xhigh"
+            "\n".join(map(json.dumps, (message, message))), "gpt-6.3-astra", "xhigh"
         ))
 
     def test_actual_claude_run_requires_valid_stop_evidence(self):

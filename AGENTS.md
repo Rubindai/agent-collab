@@ -18,7 +18,7 @@ Agent Collab launches an independent opposite-product peer, then the host verifi
 
 ## Model selection and launch
 
-- Default Codex peers to `gpt-6-astra` at `xhigh` and Claude peers to `claude-opus-5-5` at `xhigh`. Preserve explicit per-run choices after resolving documented model aliases.
+- Default Codex peers to `gpt-6.3-astra` at `xhigh` and Claude peers to `claude-opus-5-5` at `xhigh`. Preserve explicit per-run choices after resolving documented model aliases.
 - Codex effort support comes from the exact requested model in the `codex debug models` catalog Codex resolves at launch (cached up to five minutes, with a possible bundled fallback), never a hardcoded documentation list. Claude accepts `low|medium|high|xhigh|max|ultracode`; `ultracode` is CLI orchestration with effective provider effort `xhigh`, but bounded peer execution must fail before run creation with `helper_policy_unavailable` because Workflow agents bypass the Agent-call counter. Never silently downgrade it.
 - Before creating a run or launching a peer, require a fresh exact-pair availability attestation. Codex must advertise the pair. A live configuration-reduced Claude probe must report the exact model in API `modelUsage` and the expected effective effort in its `Stop` hook. Documented auxiliary Haiku usage is allowed; another primary model is not.
 - On `unavailable`, `unknown`, model substitution, or downgraded effort, end the attempt before any peer, helper, host-first pass, or adjudicator starts. Show the requested pair and structured evidence. Never select or retry a fallback.

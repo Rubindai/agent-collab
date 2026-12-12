@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.1.0 (Unreleased)
+
+- Claude hosts now select `gpt-6.3-astra` at `xhigh` for Codex peers by default. Codex helpers inherit the selected pair. Saved settings, environment variables and per-run choices retain their precedence. If the catalog lacks the requested pair, launch still stops before creating a run.
+
 ## 7.0.0 (2026-10-31)
 
 - **Breaking:** new run artifacts, state, snapshots, and guard entries use schema 3.0 under the default `runs/v3` history. Saved settings stay on schema 2.0 at their existing paths. Explicit run roots are honored exactly; incompatible histories are rejected without migration. Close all active old runs with their original runtime before upgrading because the guard registry filename and lock remain shared.

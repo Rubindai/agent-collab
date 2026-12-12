@@ -136,7 +136,7 @@ def availability_attestation(peer, model, effort):
 def request(**overrides):
     peer = overrides.get("peer", "claude")
     host = overrides.get("host", "codex" if peer == "claude" else "claude")
-    model = overrides.get("peer_model", "claude-opus-5-5" if peer == "claude" else "gpt-6-astra")
+    model = overrides.get("peer_model", "claude-opus-5-5" if peer == "claude" else "gpt-6.3-astra")
     effort = overrides.get("peer_effort", "xhigh")
     data = {
         "schema_version": "3.0",

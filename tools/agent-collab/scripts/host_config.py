@@ -48,7 +48,7 @@ SETTING_DEFAULTS: dict[str, Any] = {
     "agent_timeout_seconds": 2700,
     "safe_mode": False,
     "workspace_mode": platform_default_workspace_mode(sys.platform),
-    "codex_model": "gpt-6-astra",
+    "codex_model": "gpt-6.3-astra",
     "codex_effort": "xhigh",
     "online_research": True,
     "codex_config": [],

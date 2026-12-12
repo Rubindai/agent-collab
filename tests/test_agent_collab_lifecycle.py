@@ -78,7 +78,7 @@ class HostTests(TestCase):
     def test_current_defaults_and_removed_settings(self):
         host = load_host()
         self.assertEqual(host.CONFIG.SETTINGS_SCHEMA_VERSION, "2.0")
-        self.assertEqual(host.CONFIG.SETTING_DEFAULTS["codex_model"], "gpt-6-astra")
+        self.assertEqual(host.CONFIG.SETTING_DEFAULTS["codex_model"], "gpt-6.3-astra")
         self.assertEqual(host.CONFIG.SETTING_DEFAULTS["codex_effort"], "xhigh")
         self.assertEqual(host.CONFIG.SETTING_DEFAULTS["claude_model"], "claude-opus-5-5")
         self.assertEqual(host.CONFIG.SETTING_DEFAULTS["claude_effort"], "xhigh")
@@ -113,7 +113,7 @@ class HostTests(TestCase):
             root = Path(tmp)
             global_path, local_path = root / "global.json", root / "local.json"
             original = complete_settings(
-                host, codex_model="gpt-5.6-sol", codex_effort="max",
+                host, codex_model="gpt-6-astra", codex_effort="max",
                 claude_model="claude-opus-5", claude_effort="max",
             )
             host.CONFIG.write_settings_file(local_path, original)

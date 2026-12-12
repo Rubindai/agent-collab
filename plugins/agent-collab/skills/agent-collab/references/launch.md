@@ -9,8 +9,8 @@ Default to full provider capability, `adjudicator_enabled=true`, and `edit_allow
 Resolve the opposite-product peer:
 
 - Codex host: default Claude peer `claude-opus-5-5` with `xhigh`.
-- Claude host: default Codex peer `gpt-6-astra` with `xhigh`.
-- Preserve an explicit user model and effort choice with per-run `--peer-model` and `--peer-effort` flags. Resolve only documented aliases such as “Opus 5.5 xhigh” to `claude-opus-5-5` and `xhigh`, “Astra xhigh” to `gpt-6-astra` and `xhigh`, or “Fable 5 Max” to `claude-fable-5` and `max`.
+- Claude host: default Codex peer `gpt-6.3-astra` with `xhigh`.
+- Preserve an explicit user model and effort choice with per-run `--peer-model` and `--peer-effort` flags. Resolve only documented aliases such as “Opus 5.5 xhigh” to `claude-opus-5-5` and `xhigh`, “Astra xhigh” to `gpt-6.3-astra` and `xhigh`, or “Fable 5 Max” to `claude-fable-5` and `max`.
 - For a Codex peer, do not use a hardcoded effort list. Require the exact pair to appear in the `codex debug models` catalog that Codex resolves at launch.
 - For a Claude peer, accept `low`, `medium`, `high`, `xhigh`, `max`, or `ultracode`. `ultracode` is recognized as an explicit CLI orchestration mode with effective provider effort `xhigh`, but `start` must reject it with `helper_policy_unavailable`: Workflow agents bypass the finite Agent-call counter. Preserve the explicit request and report the blocker; never silently run ordinary `xhigh` instead. Ordinary peers disable and deny Workflow.
 - Treat Fable as explicit-only. Never obtain it from built-in, environment, local, or global defaults. For an explicit “Fable 5.1” request use `--peer-model claude-fable-5-1`; “Fable 5.1 Max” adds `--peer-effort max`. The named “Fable 5 Max” choice still means `claude-fable-5`/`max`, never an automatic upgrade. Both require fresh exact-pair attestation. [Fable 5.1 model ID](https://platform.claude.com/docs/en/models/fable-5-1/overview)
